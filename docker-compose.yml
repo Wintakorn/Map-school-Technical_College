@@ -5,5 +5,5 @@ services:
     build: .
     container_name: vite-react-prod
     ports:
-      - "80:80"
+      - "5173:5173"
     restart: unless-stopped
