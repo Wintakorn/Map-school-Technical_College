@@ -1,0 +1,9 @@
+# Vite + React (Docker Production)
+
+## Requirements
+- Docker Desktop
+- Docker Compose (v2+)
+
+## Run (Production)
+```bash
+docker compose up --build -d
