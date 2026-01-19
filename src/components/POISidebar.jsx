@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import ImageModal from './ImageModal'
 import PersonModal from './PersonModal'
-import { Home, User, Users } from 'lucide-react'
+
+import { Home, Phone, QrCode, User, Users, X, Copy, ExternalLink, Shield } from 'lucide-react'
 
 const POISidebar = ({
   pois = [],
@@ -25,7 +26,14 @@ const POISidebar = ({
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [autoSlide, setAutoSlide] = useState(true)
   const [openPerson, setOpenPerson] = useState(null)
+  const [showQRModal, setShowQRModal] = useState(false)
   const autoSlideIntervalRef = useRef(null)
+
+  // QR Code Configuration
+  const qrCodeData = {
+    websiteUrl: window.location.origin,
+
+  }
 
   console.log('selectedPOI in POISidebar:', selectedPOI)
   // เพิ่มใน POISidebar component
@@ -153,6 +161,31 @@ const POISidebar = ({
     }
   };
 
+  // ฟังก์ชันสำหรับเปิด/ปิด QR Modal
+  const handleQRCodeClick = () => {
+    setShowQRModal(true)
+    // ถ้า sidebar เปิดอยู่ ปิด sidebar ด้วย
+    if (isOpen) {
+      setIsOpen(false)
+    }
+  }
+
+  // ฟังก์ชันคัดลอกลิงก์
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(qrCodeData.websiteUrl)
+      .then(() => {
+        alert('คัดลอกลิงก์แล้ว! 📋')
+      })
+      .catch(err => {
+        console.error('Failed to copy: ', err)
+      })
+  }
+
+  // ฟังก์ชันเปิดเว็บไซต์
+  const handleOpenWebsite = () => {
+    window.open(qrCodeData.websiteUrl, '_blank')
+  }
+
   const filteredPOIs = useMemo(() => {
     let result = pois
     if (searchTerm && onSearch) {
@@ -189,7 +222,74 @@ const POISidebar = ({
           >
             <span className="text-xl">☰</span>
           </button>
+          <button
+            className="w-12 h-12 rounded-xl bg-white shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-105"
+            onClick={handleQRCodeClick}
+            title="สแกน QR Code"
+          >
+            <span className="text-xl"><QrCode /></span>
+          </button>
         </div>
+      )}
+
+      {/* QR Code Modal */}
+      {showQRModal && (
+        <>
+          <div
+            className="fixed inset-0 bg-black/70 z-[3000] transition-all duration-300"
+            onClick={() => setShowQRModal(false)}
+          />
+          <div className="fixed inset-0 z-[3001] flex items-center justify-center p-4">
+            <div
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl animate-fade-in"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between p-8 border-b border-gray-200">
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">QR Code MapUTC</h2>
+                  <p className="text-base text-gray-500 mt-2">{qrCodeData.description}</p>
+                </div>
+                <button
+                  onClick={() => setShowQRModal(false)}
+                  className="w-12 h-12 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
+                >
+                  <X className="w-6 h-6 text-gray-600" />
+                </button>
+              </div>
+              <div className="flex flex-col items-center mb-8">
+                <div className="bg-white p-8 rounded-2xl border-4 border-gray-100 shadow-lg mb-6">
+                  <div className="w-96 h-96 flex flex-col items-center justify-center bg-white rounded-xl p-4">
+                    <img
+                      src={`https://quickchart.io/qr?text=${encodeURIComponent(qrCodeData.websiteUrl)}&size=360&margin=3&dark=1e40af&ecLevel=H`} /* เพิ่ม size */
+                      alt="QR Code"
+                      className="w-full h-full rounded-xl"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.outerHTML = `
+                  <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-blue-50 to-white border-4 border-dashed border-gray-300 rounded-xl">
+                    <div class="text-center">
+                      <div class="text-7xl mb-4">📱</div> <!-- เพิ่มขนาด -->
+                      <div class="text-sm font-mono bg-gray-100 px-4 py-2 rounded-lg break-all">${qrCodeData.websiteUrl}</div> <!-- เพิ่มขนาด -->
+                    </div>
+                  </div>
+                `;
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="text-center">
+                  <p className="text-lg text-gray-600 mb-2"> {/* เพิ่มขนาด */}
+                    ใช้กล้องโทรศัพท์สแกน QR Code
+                  </p>
+                  <p className="text-base text-gray-500"> {/* เพิ่มขนาด */}
+                    หรือกดปุ่มด้านล่างเพื่อเข้าสู่เว็บไซต์
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
       )}
 
       {/* Overlay */}
@@ -344,8 +444,7 @@ const POISidebar = ({
                 </div>
                 <button
                   onClick={() => onSelectPOI(null)}
-                  className="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/2-\9+
-                  60 hover:bg-white backdrop-blur-sm transition-all shadow-md flex items-center justify-center"
+                  className="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/80 hover:bg-white backdrop-blur-sm transition-all shadow-md flex items-center justify-center"
                 >
                   <span className="text-base">←</span>
                 </button>
@@ -898,4 +997,5 @@ const POISidebar = ({
     </>
   )
 }
+
 export default POISidebar

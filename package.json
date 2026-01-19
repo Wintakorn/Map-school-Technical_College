@@ -20,6 +20,7 @@
     "localforage": "^1.10.0",
     "lucide-react": "^0.556.0",
     "mapbox-gl": "^3.17.0",
+    "qrcode.react": "^4.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-leaflet": "^5.0.0",
