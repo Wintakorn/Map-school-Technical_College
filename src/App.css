@@ -1,0 +1,56 @@
+/* ในไฟล์ index.css หรือ App.css */
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+/* ป้องกัน selection และ highlight */
+* {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  outline: none;
+}
+
+/* ป้องกัน pull-to-refresh บนมือถือ */
+body {
+  overscroll-behavior-y: none;
+  overscroll-behavior-x: none;
+}
+
+/* Animation สำหรับ Fullscreen Warning */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ป้องกัน zoom บนมือถือ */
+@media screen and (max-width: 768px) {
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+}
+
+/* Fullscreen styles */
+:fullscreen .app-container {
+  background: #000;
+}
+
+:-webkit-full-screen .app-container {
+  background: #000;
+}
+
+:-moz-full-screen .app-container {
+  background: #000;
+}
+
+:-ms-fullscreen .app-container {
+  background: #000;
+}

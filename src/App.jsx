@@ -1,18 +1,19 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import MapView from './components/MapView'
 import POISidebar from './components/POISidebar'
-import POICrudPanel from './components/POICrudPanel'
 import { watchPosition } from './utils/geolocation'
 import { poiData } from './data/poiData'
 import localforage from 'localforage'
 import { getAll_building, getBuildingById } from './service/api'
+import './App.css'
+
 
 function App() {
   const [userPosition, setUserPosition] = useState(null)
   const [userHeading, setUserHeading] = useState(0)
   const [pois, setPois] = useState([])
   const [selectedPOI, setSelectedPOI] = useState(null)
-  const [selectedPOIDetail, setSelectedPOIDetail] = useState(null) // สำหรับข้อมูลละเอียดจาก API
+  const [selectedPOIDetail, setSelectedPOIDetail] = useState(null)
   const [route, setRoute] = useState(null)
   const [is3D, setIs3D] = useState(false)
   const [isSatellite, setIsSatellite] = useState(false)
@@ -23,8 +24,130 @@ function App() {
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)
   const [mapKey, setMapKey] = useState(0)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
   
   const cleanupRef = useRef(null)
+  const appContainerRef = useRef(null)
+
+  // ตรวจสอบ Fullscreen Mode
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement)
+    }
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange)
+    document.addEventListener('mozfullscreenchange', handleFullscreenChange)
+    document.addEventListener('MSFullscreenChange', handleFullscreenChange)
+
+    // พยายามเข้า Fullscreen ตอนเริ่มแอป
+    const enterFullscreen = () => {
+      const element = appContainerRef.current || document.documentElement
+      
+      if (element.requestFullscreen) {
+        element.requestFullscreen().catch(err => {
+          console.log('Fullscreen error:', err)
+        })
+      } else if (element.webkitRequestFullscreen) {
+        element.webkitRequestFullscreen()
+      } else if (element.mozRequestFullScreen) {
+        element.mozRequestFullScreen()
+      } else if (element.msRequestFullscreen) {
+        element.msRequestFullscreen()
+      }
+    }
+
+    // ลองเข้าสู่ fullscreen หลังจากโหลดเสร็จ
+    if (!isLoading) {
+      setTimeout(() => {
+        enterFullscreen()
+      }, 1000)
+    }
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange)
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange)
+      document.removeEventListener('mozfullscreenchange', handleFullscreenChange)
+      document.removeEventListener('MSFullscreenChange', handleFullscreenChange)
+    }
+  }, [isLoading])
+
+  // ป้องกันการออกจาก Fullscreen ด้วย F11 หรือ ESC
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // ป้องกัน F11 (F11 keycode = 122)
+      if (e.keyCode === 122) {
+        e.preventDefault()
+        return false
+      }
+      
+      // ป้องกัน ESC (ESC keycode = 27) แต่ให้สามารถกดได้ในบางกรณี
+      if (e.keyCode === 27 && isFullscreen) {
+        // ถ้า sidebar เปิดอยู่ให้ปิด sidebar แทนการออก fullscreen
+        if (isSidebarOpen) {
+          handleCloseSidebar()
+          e.preventDefault()
+          return false
+        }
+        
+        // ถ้ามี modal เปิดอยู่ (QR Code Modal) ให้ปิด modal แทน
+        // ตรวจสอบจาก state หรือ DOM ว่ามี modal เปิดอยู่หรือไม่
+        const modals = document.querySelectorAll('[class*="modal"], [class*="Modal"]')
+        if (modals.length > 0) {
+          e.preventDefault()
+          return false
+        }
+        
+        // ถ้าไม่มีอะไรเปิดอยู่ ให้อนุญาตให้กด ESC ได้ (ออก fullscreen)
+        // หรือจะไม่ให้ออกก็ได้ตามต้องการ
+        // e.preventDefault()
+        // return false
+      }
+      
+      // ป้องกัน Ctrl+W, Ctrl+R, F5, Ctrl+Shift+R
+      if ((e.ctrlKey && (e.key === 'w' || e.key === 'W')) || 
+          (e.ctrlKey && (e.key === 'r' || e.key === 'R')) ||
+          e.keyCode === 116 || // F5
+          (e.ctrlKey && e.shiftKey && (e.key === 'r' || e.key === 'R'))) {
+        e.preventDefault()
+        return false
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown, { capture: true })
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown, { capture: true })
+    }
+  }, [isFullscreen, isSidebarOpen])
+
+  // ป้องกัน context menu (คลิกขวา)
+  useEffect(() => {
+    const handleContextMenu = (e) => {
+      e.preventDefault()
+      return false
+    }
+
+    document.addEventListener('contextmenu', handleContextMenu)
+
+    return () => {
+      document.removeEventListener('contextmenu', handleContextMenu)
+    }
+  }, [])
+
+  // ป้องกันการ drag
+  useEffect(() => {
+    const handleDragStart = (e) => {
+      e.preventDefault()
+      return false
+    }
+
+    document.addEventListener('dragstart', handleDragStart)
+
+    return () => {
+      document.removeEventListener('dragstart', handleDragStart)
+    }
+  }, [])
 
   // โหลดข้อมูล POI จาก API
   useEffect(() => {
@@ -36,14 +159,12 @@ function App() {
         const data = await getAll_building()
         
         if (data && Array.isArray(data)) {
-          // แปลงข้อมูลจาก API ให้เป็นรูปแบบที่ต้องการ
           const normalized = data
             .filter(poi => poi && (poi.latitude !== undefined || poi.lat !== undefined))
             .map(poi => {
               const lat = poi.latitude ?? poi.lat
               const lng = poi.longitude ?? poi.lng
               
-              // แปลงข้อมูลภาพ
               let images = []
               if (poi.images && Array.isArray(poi.images)) {
                 images = poi.images.map(img => ({
@@ -54,7 +175,6 @@ function App() {
                 images = [{ url: poi.image, alt: poi.name || 'Building image' }]
               }
               
-              // สร้าง object ที่มีโครงสร้างที่ต้องการ
               return {
                 id: poi.id || poi._id || Date.now() + Math.random(),
                 name: poi.name || poi.building_name || 'Unnamed Building',
@@ -69,7 +189,6 @@ function App() {
                 images: images,
                 image: images[0]?.url || null,
                 
-                // ข้อมูลเพิ่มเติมจาก API
                 ...(poi.address && { address: poi.address }),
                 ...(poi.phone && { phone: poi.phone }),
                 ...(poi.email && { email: poi.email }),
@@ -82,37 +201,32 @@ function App() {
                 ...(poi.rooms && { rooms: poi.rooms }),
                 ...(poi.persons && { persons: poi.persons }),
                 
-                // สำหรับโหลดข้อมูลละเอียดทีหลัง
-                _id: poi.id || poi._id, // เก็บ ID จริงจาก API
-                hasDetails: !!(poi.id || poi._id) // บอกว่าสามารถโหลดรายละเอียดเพิ่มได้
+                _id: poi.id || poi._id,
+                hasDetails: !!(poi.id || poi._id)
               }
             })
           
           setPois(normalized)
-          
-          // บันทึกลง local storage สำหรับ offline use
           await localforage.setItem('school-pois', normalized)
-          
-          console.log('✅ โหลดข้อมูล POI จาก API สำเร็จ จำนวน:', normalized.length)
+          // console.log('✅ โหลดข้อมูล POI จาก API สำเร็จ จำนวน:', normalized.length)
         } else {
-          console.warn('⚠️ API ไม่ได้คืนข้อมูล array, ใช้ข้อมูลตัวอย่างแทน')
+
           setPois(poiData)
         }
       } catch (error) {
-        console.error('❌ Error loading POIs from API:', error)
+        // console.error('❌ Error loading POIs from API:', error)
         
-        // Fallback: ลองโหลดจาก localStorage
         try {
           const cachedPOIs = await localforage.getItem('school-pois')
           if (cachedPOIs && Array.isArray(cachedPOIs)) {
             setPois(cachedPOIs)
-            console.log('✅ ใช้ข้อมูลจาก cache จำนวน:', cachedPOIs.length)
+            // console.log('✅ ใช้ข้อมูลจาก cache จำนวน:', cachedPOIs.length)
           } else {
             setPois(poiData)
-            console.log('✅ ใช้ข้อมูลตัวอย่าง จำนวน:', poiData.length)
+            // console.log('✅ ใช้ข้อมูลตัวอย่าง จำนวน:', poiData.length)
           }
         } catch (cacheError) {
-          console.error('❌ Error loading from cache:', cacheError)
+          // console.error('❌ Error loading from cache:', cacheError)
           setPois(poiData)
         }
       } finally {
@@ -175,7 +289,6 @@ function App() {
       const buildingDetail = await getBuildingById(buildingId)
       
       if (buildingDetail) {
-        // แปลงข้อมูลจาก API ให้เข้ากับโครงสร้างของ POISidebar
         const normalizedDetail = {
           id: buildingDetail.id || buildingDetail._id,
           name: buildingDetail.name || buildingDetail.building_name,
@@ -188,31 +301,26 @@ function App() {
           floorCount: buildingDetail.floorCount || null,
           isActive: buildingDetail.isActive !== undefined ? buildingDetail.isActive : null,
 
-          // ข้อมูลภาพ
           images: buildingDetail.images?.map(img => ({
             url: img.url || img.src || img.image || img,
             alt: img.alt || buildingDetail.name
           })) || [],
           image: buildingDetail.images?.[0]?.url || buildingDetail.image || null,
           
-          // ข้อมูลติดต่อ
           ...(buildingDetail.address && { address: buildingDetail.address }),
           ...(buildingDetail.phone && { phone: buildingDetail.phone }),
           ...(buildingDetail.email && { email: buildingDetail.email }),
           ...(buildingDetail.website && { website: buildingDetail.website }),
           
-          // ข้อมูลเพิ่มเติม
           ...(buildingDetail.floor && { floor: buildingDetail.floor }),
           ...(buildingDetail.room && { room: buildingDetail.room }),
           ...(buildingDetail.department && { department: buildingDetail.department }),
           ...(buildingDetail.hours && { hours: buildingDetail.hours }),
           
-          // ข้อมูลห้องและบุคคลากร (ถ้ามี)
           ...(buildingDetail.rooms && { rooms: buildingDetail.rooms }),
           ...(buildingDetail.departments && { departments: buildingDetail.departments }),
           ...(buildingDetail.persons && { persons: buildingDetail.persons }),
           
-          // ข้อมูลอื่นๆ
           _rawData: buildingDetail
         }
         
@@ -221,45 +329,38 @@ function App() {
       }
     } catch (error) {
       console.error(`❌ Error loading building detail for ID ${buildingId}:`, error)
-      // ไม่ต้องแสดง alert เพราะอาจรบกวนผู้ใช้
     } finally {
       setIsLoadingDetail(false)
     }
   }, [])
  
 
-  // เมื่อเลือก POI (จาก map หรือ sidebar)
+  // เมื่อเลือก POI
   const handleSelectPOI = useCallback(async (poi) => {
     console.log('🔄 Selecting POI:', poi)
     
-    // อัปเดต selectedPOI ก่อน
     setSelectedPOI(poi)
     setIsNavigating(false)
     setIsSidebarOpen(true)
     
-    // ล้างข้อมูล detail เก่า
     setSelectedPOIDetail(null)
     
-    // ถ้า POI มี ID จริงจาก API ให้โหลดข้อมูลละเอียด
     if (poi._id) {
       await handleLoadBuildingDetail(poi._id)
     } else if (poi.id && poi.id.toString().length < 10) {
-      // ถ้าเป็น ID ที่ไม่ใช่ timestamp (หมายความว่าอาจเป็น ID จาก API)
       await handleLoadBuildingDetail(poi.id)
     }
   }, [handleLoadBuildingDetail])
 
   // ฟังก์ชันดึงข้อมูล POI ที่จะส่งไปยัง sidebar
   const getPOIForSidebar = useCallback(() => {
-    // ถ้ามีข้อมูลละเอียดจาก API ให้ใช้
     if (selectedPOIDetail) {
       return selectedPOIDetail
     }
-    // ถ้าไม่มี ให้ใช้ข้อมูลพื้นฐาน
     return selectedPOI
   }, [selectedPOI, selectedPOIDetail])
 
-  // เมื่อคลิกปุ่มดูรายละเอียดเพิ่มเติม (จากใน sidebar)
+  // เมื่อคลิกปุ่มดูรายละเอียดเพิ่มเติม
   const handleViewDetails = useCallback(async (poi) => {
     if (poi._id) {
       await handleLoadBuildingDetail(poi._id)
@@ -291,50 +392,9 @@ function App() {
     setIsSidebarOpen(false)
   }, [])
 
-  // บันทึก POI ใหม่
-  const handleSavePOI = useCallback(async (poi) => {
-    try {
-      const newPOIs = [...pois]
-      if (poi.id) {
-        const index = newPOIs.findIndex(p => p.id === poi.id)
-        if (index !== -1) {
-          newPOIs[index] = poi
-        }
-      } else {
-        poi.id = Date.now() + Math.random()
-        newPOIs.push(poi)
-      }
-      
-      setPois(newPOIs)
-      await localforage.setItem('school-pois', newPOIs)
-      setIsCrudOpen(false)
-      setEditingPOI(null)
-      
-      console.log('✅ บันทึก POI สำเร็จ:', poi)
-    } catch (error) {
-      console.error('❌ Error saving POI:', error)
-    }
-  }, [pois])
 
-  // ลบ POI
-  const handleDeletePOI = useCallback(async (id) => {
-    try {
-      const newPOIs = pois.filter(poi => poi.id !== id)
-      setPois(newPOIs)
-      await localforage.setItem('school-pois', newPOIs)
-      
-      // ถ้ากำลังดูรายละเอียดของ POI ที่ลบ ให้ปิดด้วย
-      if (selectedPOI && selectedPOI.id === id) {
-        setSelectedPOI(null)
-        setSelectedPOIDetail(null)
-        setIsSidebarOpen(false)
-      }
-      
-      console.log('✅ ลบ POI สำเร็จ ID:', id)
-    } catch (error) {
-      console.error('❌ Error deleting POI:', error)
-    }
-  }, [pois, selectedPOI])
+
+ 
 
   // ค้นหา POI
   const handleSearch = useCallback((searchTerm) => {
@@ -353,20 +413,9 @@ function App() {
     setMapKey(prev => prev + 1)
   }, [])
 
-  // เมื่อคลิกปุ่มเพิ่ม POI
-  const handleAddPOI = useCallback(() => {
-    setEditingPOI(null)
-    setIsCrudOpen(true)
-    setIsSidebarOpen(false)
-  }, [])
 
-  // เมื่อคลิกปุ่มแก้ไข POI
-  const handleEditPOI = useCallback((poi) => {
-    setEditingPOI(poi)
-    setIsCrudOpen(true)
-    setIsSidebarOpen(false)
-  }, [])
 
+ 
   // รีเฟรชข้อมูลจาก API
   const handleRefreshPOIs = useCallback(async () => {
     try {
@@ -395,49 +444,36 @@ function App() {
     }
   }, [])
 
+  
+
   return (
-    <div className="app-container" style={{
-      height: '100vh',
-      width: '100vw',
-      overflow: 'hidden',
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      userSelect: 'none',
-      WebkitUserSelect: 'none',
-      MozUserSelect: 'none',
-      msUserSelect: 'none'
-    }}>
-      {/* Loading Indicator */}
-      {isLoading && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.7)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 9999,
-          flexDirection: 'column',
-          color: 'white'
-        }}>
-          <div style={{ fontSize: '24px', marginBottom: '20px' }}>
-            กำลังโหลดข้อมูล...
-          </div>
-        </div>
-      )}
+    <div 
+      ref={appContainerRef}
+      className="app-container" 
+      style={{
+        height: '100vh',
+        width: '100vw',
+        overflow: 'hidden',
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
+        MozUserSelect: 'none',
+        msUserSelect: 'none',
+        backgroundColor: '#000',
+        touchAction: 'none',
+        WebkitTouchCallout: 'none'
+      }}
+    >
+
 
       <POISidebar 
         pois={pois}
-        selectedPOI={getPOIForSidebar()} // ส่งข้อมูลที่ผสมกันระหว่างพื้นฐานและละเอียด
+        selectedPOI={getPOIForSidebar()}
         onSearch={handleSearch}
         onSelectPOI={handleSelectPOI}
         onNavigateToPOI={handleNavigateToPOI}
-        onAddPOI={handleAddPOI}
-        onEditPOI={handleEditPOI}
         onViewDetails={handleViewDetails}
         onRefresh={handleRefreshPOIs}
         onHomeClick={handleHomeClick}
@@ -458,7 +494,7 @@ function App() {
           key={mapKey}
           userPosition={userPosition}
           pois={pois}
-          selectedPOI={selectedPOI} // ใช้ข้อมูลพื้นฐานสำหรับ map
+          selectedPOI={selectedPOI}
           route={route}
           onRouteCalculated={setRoute}
           is3D={is3D}
@@ -471,6 +507,20 @@ function App() {
           isLoading={isLoading}
         />
       </div>
+
+      {/* Mobile Touch Protection */}
+      <div 
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: 9996,
+          pointerEvents: 'none',
+          touchAction: 'none'
+        }}
+      />
     </div>
   )
 }
