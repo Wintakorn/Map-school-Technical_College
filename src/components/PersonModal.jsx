@@ -36,6 +36,8 @@ export default function PersonModal({
 
   if (!member || !departments.length) return null;
 
+  console.log('PersonModal opened for member:', member);
+
   // --- Logic เดิม (คงไว้เพื่อการทำงานที่ถูกต้อง) ---
   const findCurrentDepartment = () => {
     for (let i = 0; i < departments.length; i++) {
@@ -76,7 +78,11 @@ export default function PersonModal({
   const hasNext = currentMemberIndexInDept < members.length - 1 || deptIndex < departments.length - 1;
   const hasPrev = currentMemberIndexInDept > 0 || deptIndex > 0;
 
-  const handleClose = () => {
+  const handleClose = (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     setIsClosing(true);
     setTimeout(() => {
       onClose();
@@ -86,9 +92,21 @@ export default function PersonModal({
 
   useEffect(() => {
     const handleKeyPress = (e) => {
-      if (e.key === "ArrowRight" && hasNext) goToNextMember();
-      if (e.key === "ArrowLeft" && hasPrev) goToPrevMember();
-      if (e.key === "Escape") handleClose();
+      if (e.key === "ArrowRight" && hasNext) {
+        e.preventDefault();
+        e.stopPropagation();
+        goToNextMember();
+      }
+      if (e.key === "ArrowLeft" && hasPrev) {
+        e.preventDefault();
+        e.stopPropagation();
+        goToPrevMember();
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        handleClose();
+      }
     };
     window.addEventListener("keydown", handleKeyPress);
     return () => window.removeEventListener("keydown", handleKeyPress);
@@ -142,11 +160,25 @@ export default function PersonModal({
 
   return createPortal(
     <div
-      className={`fixed inset-0 z-[99999] flex items-center justify-center p-4 lg:p-8 transition-all duration-200 ${isClosing ? 'opacity-0' : 'opacity-100'}`}
+      className={`fixed inset-0 flex items-center justify-center p-4 lg:p-8 transition-all duration-200 ${isClosing ? 'opacity-0' : 'opacity-100'}`}
       onClick={handleClose}
+      style={{ 
+        zIndex: 9999999,
+        pointerEvents: 'auto',
+        isolation: 'isolate',
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0
+      }}
+      data-modal="true"
     >
       {/* Animated Background */}
-      <div className={`absolute inset-0 bg-gradient-to-br from-black/90 via-gray-900/80 to-black/90 backdrop-blur-lg transition-opacity duration-200 ${isClosing ? 'opacity-0' : 'opacity-100'}`} />
+      <div 
+        className={`absolute inset-0 bg-gradient-to-br from-black/90 via-gray-900/80 to-black/90 backdrop-blur-lg transition-opacity duration-200 ${isClosing ? 'opacity-0' : 'opacity-100'}`}
+        style={{ pointerEvents: 'auto' }}
+      />
 
       {/* Animated Background Particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -156,8 +188,15 @@ export default function PersonModal({
 
       {/* Close Button - Floating */}
       <button
-        onClick={handleClose}
+        onClick={(e) => {
+          e.stopPropagation();
+          handleClose(e);
+        }}
         className="absolute top-6 right-6 z-50 p-3 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full border border-white/20 transition-all duration-200 hover:scale-110 hover:border-orange-500/50 group"
+        style={{ 
+          pointerEvents: 'auto',
+          zIndex: 9999999 + 20
+        }}
       >
         <X className="w-6 h-6 text-white group-hover:text-orange-300 transition-colors" />
       </button>
@@ -166,6 +205,10 @@ export default function PersonModal({
       <div
         className={`relative w-full max-w-6xl bg-gradient-to-br from-gray-50 to-white rounded-3xl overflow-hidden shadow-2xl shadow-black/50 flex flex-col lg:flex-row min-h-[600px] max-h-[90vh] transform transition-all duration-200 ${isClosing ? 'scale-95 opacity-0' : 'scale-100 opacity-100'}`}
         onClick={(e) => e.stopPropagation()}
+        style={{ 
+          pointerEvents: 'auto',
+          zIndex: 9999999 + 10
+        }}
       >
 
         {/* --- LEFT PANEL: Candidate Card --- */}
@@ -180,18 +223,26 @@ export default function PersonModal({
           </div>
 
           {/* Navigation Arrows */}
-          <div className="absolute top-1/2 -translate-y-1/2 w-full flex justify-between px-4 z-20 pointer-events-none">
+          <div className="absolute top-1/2 -translate-y-1/2 w-full flex justify-between px-4 z-20">
             <button
-              onClick={goToPrevMember}
+              onClick={(e) => {
+                e.stopPropagation();
+                goToPrevMember();
+              }}
               disabled={!hasPrev}
-              className={`pointer-events-auto p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white transition-all duration-200 hover:scale-110 ${!hasPrev ? 'opacity-0 invisible' : 'opacity-100'}`}
+              className={`p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white transition-all duration-200 hover:scale-110 ${!hasPrev ? 'opacity-0 invisible' : 'opacity-100'}`}
+              style={{ pointerEvents: hasPrev ? 'auto' : 'none', zIndex: 9999999 + 15 }}
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
             <button
-              onClick={goToNextMember}
+              onClick={(e) => {
+                e.stopPropagation();
+                goToNextMember();
+              }}
               disabled={!hasNext}
-              className={`pointer-events-auto p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white transition-all duration-200 hover:scale-110 lg:hidden ${!hasNext ? 'opacity-0 invisible' : 'opacity-100'}`}
+              className={`p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white transition-all duration-200 hover:scale-110 lg:hidden ${!hasNext ? 'opacity-0 invisible' : 'opacity-100'}`}
+              style={{ pointerEvents: hasNext ? 'auto' : 'none', zIndex: 9999999 + 15 }}
             >
               <ChevronRight className="w-6 h-6" />
             </button>
@@ -218,7 +269,8 @@ export default function PersonModal({
                   className="absolute bottom-10 left-1/2 transform -translate-x-1/2 h-[490px] object-contain drop-shadow-2xl filter brightness-105 transition-all duration-700 ease-out group-hover:h-full group-hover:w-full group-hover:object-cover group-hover:bottom-0 group-hover:left-0 group-hover:transform-none group-hover:scale-110 group-hover:brightness-110"
                   style={{
                     maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
-                    WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)'
+                    WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
+                    pointerEvents: 'auto'
                   }}
                 />
               ) : (
@@ -239,7 +291,8 @@ export default function PersonModal({
                 group-hover:opacity-0 group-hover:translate-y-full
               "
               style={{
-                clipPath: 'polygon(0 18%, 100% 0, 100% 100%, 0% 100%)'
+                clipPath: 'polygon(0 18%, 100% 0, 100% 100%, 0% 100%)',
+                pointerEvents: 'auto'
               }}
             >
               {/* Name */}
@@ -261,38 +314,25 @@ export default function PersonModal({
               </p>
             </div>
 
-            {/* Department Logo */}
-
-
             {/* Minimalist Vertical Text - Right Side */}
             <div className="absolute right-0 top-0 bottom-0 z-10 w-24 flex items-center justify-center">
               <div className="transform translate-x-full opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-700 ease-out delay-200">
-                {/* Vertical Name */}
                 <div
                   className="relative"
                   style={{ writingMode: 'vertical-rl' }}
                 >
-                  {/* Glow Effect Behind Text */}
                   <div className="absolute -inset-4 bg-gradient-to-l from-white/10 to-transparent blur-xl rounded-lg"></div>
-
-                  {/* Text with Gradient */}
                   <div className="relative">
                     <div className="text-3xl flex gap-5 font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-orange-200 drop-shadow-2xl tracking-wider leading-none">
-                      <span>
-                        {member.firstName}
-                      </span>
-                      <span>
-                        {member.lastName}
-                      </span>
+                      <span>{member.firstName}</span>
+                      <span>{member.lastName}</span>
                     </div>
                     <div className="h-16 bg-gradient-to-b from-transparent via-white/80 to-transparent mx-auto my-4"></div>
-
                     <div className="text-sm font-medium text-white/90 tracking-widest">
                       {currentDept.title.split('').join('\n')}
                     </div>
                   </div>
                 </div>
-
               </div>
             </div>
 
@@ -303,7 +343,6 @@ export default function PersonModal({
 
         {/* --- RIGHT PANEL: Information --- */}
         <div className="lg:w-7/12 bg-gradient-to-br from-white via-gray-50 to-white relative overflow-y-auto">
-          {/* Animated Dotted Background */}
           <div className="absolute inset-0 opacity-30" style={{
             backgroundImage: 'radial-gradient(#FF6B00 1px, transparent 1px)',
             backgroundSize: '20px 20px',
@@ -311,8 +350,6 @@ export default function PersonModal({
           }}></div>
 
           <div className="relative p-6 lg:p-12">
-
-            {/* Header Section */}
             <div className="mb-8">
               <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-6">
                 <div>
@@ -328,73 +365,73 @@ export default function PersonModal({
                   </div>
                 </div>
               </div>
-
               <div className="w-32 h-1.5 bg-gradient-to-r from-[#FF6B00] to-orange-400 rounded-full mt-2"></div>
             </div>
 
-            {/* Tabs Navigation */}
             <div className="mb-8 border-b border-gray-200">
               <div className="flex space-x-1">
-                {["general", "experience", "contact"].map((tab) => (
+                {["general"].map((tab) => (
                   <button
                     key={tab}
-                    onClick={() => setActiveTab(tab)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveTab(tab);
+                    }}
                     className={`px-4 py-3 text-sm font-medium rounded-t-lg transition-all duration-200 ${activeTab === tab ? 'text-[#FF6B00] border-b-2 border-[#FF6B00] bg-orange-50' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'}`}
+                    style={{ pointerEvents: 'auto' }}
                   >
-                    {tab === "general" && "ข้อมูลทั่วไป"}
+                    ข้อมูลทั่วไป
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Tab Content */}
             <div className="space-y-8">
               {activeTab === "general" && (
-                <>
-                  {/* Personal Information */}
-                  <div className="bg-gradient-to-r from-orange-50 to-transparent p-6 rounded-2xl border border-orange-100 shadow-sm">
-                    <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                      <User className="w-5 h-5 text-[#FF6B00]" />
-                      ข้อมูลส่วนตัว
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center">
-                            <User className="w-5 h-5 text-[#FF6B00]" />
-                          </div>
-                          <div>
-                            <div className="text-sm text-gray-500">ชื่อ-นามสกุล</div>
-                            <div className="font-medium">{member.prefix} {member.firstName} {member.lastName}</div>
-                          </div>
+                <div className="bg-gradient-to-r from-orange-50 to-transparent p-6 rounded-2xl border border-orange-100 shadow-sm">
+                  <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <User className="w-5 h-5 text-[#FF6B00]" />
+                    ข้อมูลส่วนตัว
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center">
+                          <User className="w-5 h-5 text-[#FF6B00]" />
+                        </div>
+                        <div>
+                          <div className="text-sm text-gray-500">ชื่อ-นามสกุล</div>
+                          <div className="font-medium">{member.prefix} {member.firstName} {member.lastName}</div>
                         </div>
                       </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center">
-                            <Building className="w-5 h-5 text-[#FF6B00]" />
-                          </div>
-                          <div>
-                            <div className="text-sm text-gray-500">สังกัด</div>
-                            <div className="font-medium">{currentDept.title}</div>
-                          </div>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center">
+                          <Building className="w-5 h-5 text-[#FF6B00]" />
+                        </div>
+                        <div>
+                          <div className="text-sm text-gray-500">สังกัด</div>
+                          <div className="font-medium">{currentDept.title}</div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </>
+                </div>
               )}
-
-            
             </div>
 
-            
-
-            {/* Right Arrow (Desktop) */}
             <button
-              onClick={goToNextMember}
+              onClick={(e) => {
+                e.stopPropagation();
+                goToNextMember();
+              }}
               disabled={!hasNext}
               className={`hidden lg:flex absolute top-1/2 right-6 -translate-y-1/2 w-14 h-14 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#FF8B00] hover:from-[#FF8B00] hover:to-[#FFA500] text-white items-center justify-center transition-all duration-200 hover:scale-110 hover:shadow-lg ${!hasNext ? 'opacity-50 cursor-not-allowed' : 'opacity-100'}`}
+              style={{ 
+                pointerEvents: hasNext ? 'auto' : 'none',
+                zIndex: 9999999 + 15
+              }}
             >
               <ChevronRight className="w-7 h-7" />
             </button>
@@ -403,8 +440,7 @@ export default function PersonModal({
 
       </div>
 
-      {/* Global Styles for Animations */}
-      <style jsx>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @keyframes float {
           0% { background-position: 0 0; }
           100% { background-position: 40px 40px; }
@@ -417,21 +453,14 @@ export default function PersonModal({
           from { transform: rotate(360deg); }
           to { transform: rotate(0deg); }
         }
-        @keyframes fade-in {
-          from { opacity: 0; transform: translateY(-10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
         .animate-spin-slow {
           animation: spin-slow 20s linear infinite;
         }
         .animate-spin-slow-reverse {
           animation: spin-slow-reverse 25s linear infinite;
         }
-        .animate-fade-in {
-          animation: fade-in 0.3s ease-out;
-        }
-      `}</style>
+      `}} />
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root")
   );
 }

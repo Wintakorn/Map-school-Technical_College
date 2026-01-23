@@ -1,56 +1,248 @@
-/* ในไฟล์ index.css หรือ App.css */
-html, body {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  height: 100%;
+/* Fullscreen Styles */
+.app-container {
+  pointer-events: auto;
+  z-index: 1;
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100%;
+  height: 100%;
 }
 
-/* ป้องกัน selection และ highlight */
-* {
-  -webkit-tap-highlight-color: transparent;
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  -khtml-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-  outline: none;
-}
-
-/* ป้องกัน pull-to-refresh บนมือถือ */
-body {
-  overscroll-behavior-y: none;
-  overscroll-behavior-x: none;
-}
-
-/* Animation สำหรับ Fullscreen Warning */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* ป้องกัน zoom บนมือถือ */
-@media screen and (max-width: 768px) {
-  input, textarea, select {
-    font-size: 16px !important;
-  }
-}
-
-/* Fullscreen styles */
-:fullscreen .app-container {
-  background: #000;
-}
-
-:-webkit-full-screen .app-container {
-  background: #000;
-}
-
+:fullscreen .app-container,
+:fullscreen body .app-container,
+:-webkit-full-screen .app-container,
 :-moz-full-screen .app-container {
-  background: #000;
+  width: 100vw !important;
+  height: 100vh !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  z-index: 1 !important;
 }
 
-:-ms-fullscreen .app-container {
-  background: #000;
+/* Sidebar and controls in fullscreen */
+.sidebar * {
+  pointer-events: auto !important;
 }
+
+/* Leaflet controls */
+.leaflet-container {
+  pointer-events: auto;
+}
+
+.leaflet-control {
+  pointer-events: auto;
+}
+
+.leaflet-marker-pane {
+  pointer-events: auto;
+}
+
+.leaflet-marker-icon {
+  pointer-events: auto;
+}
+
+/* ==========================================
+   CRITICAL FIX: Modal Root Configuration
+   ========================================== */
+
+/* Base modal-root configuration */
+#modal-root {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999999 !important;
+  pointer-events: none !important;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ensure modal-root visible in fullscreen */
+:fullscreen #modal-root,
+:fullscreen body #modal-root,
+:fullscreen html #modal-root,
+:-webkit-full-screen #modal-root,
+:-moz-full-screen #modal-root {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 9999999 !important;
+  pointer-events: none !important;
+  display: flex !important;
+}
+
+/* Modal children MUST receive pointer events */
+#modal-root > * {
+  pointer-events: auto !important;
+  z-index: 9999999 !important;
+  isolation: isolate !important;
+  display: flex !important;
+}
+
+/* ALL descendants must be clickable */
+#modal-root * {
+  pointer-events: auto !important;
+}
+
+/* ==========================================
+   Fullscreen Mode Specific Fixes
+   ========================================== */
+
+:fullscreen #modal-root,
+:-webkit-full-screen #modal-root,
+:-moz-full-screen #modal-root {
+  z-index: 9999999 !important;
+  pointer-events: none !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  display: block !important;
+  visibility: visible !important;
+}
+
+:fullscreen #modal-root > *,
+:-webkit-full-screen #modal-root > *,
+:-moz-full-screen #modal-root > * {
+  pointer-events: auto !important;
+  z-index: 9999999 !important;
+  display: flex !important;
+  visibility: visible !important;
+  isolation: isolate !important;
+}
+
+/* Ensure ALL nested elements are interactive */
+:fullscreen #modal-root *,
+:-webkit-full-screen #modal-root *,
+:-moz-full-screen #modal-root * {
+  pointer-events: auto !important;
+}
+
+/* ==========================================
+   Modal Dialog Styles
+   ========================================== */
+
+[role="dialog"],
+.modal {
+  pointer-events: auto !important;
+  position: fixed !important;
+  z-index: 9999999 !important;
+  display: flex !important;
+  visibility: visible !important;
+}
+
+/* Backdrop for modals */
+[role="dialog"]::backdrop,
+.modal::backdrop {
+  pointer-events: auto !important;
+}
+
+/* ==========================================
+   Override Inline Styles
+   ========================================== */
+
+/* For modals with inline z-index */
+div[style*="z-index: 999999"],
+div[style*="zIndex: 999999"],
+div[style*="z-[99999]"] {
+  pointer-events: auto !important;
+  z-index: 9999999 !important;
+}
+
+div[style*="z-index: 999999"] *,
+div[style*="zIndex: 999999"] *,
+div[style*="z-[99999]"] * {
+  pointer-events: auto !important;
+}
+
+/* ==========================================
+   Additional Fullscreen Fixes
+   ========================================== */
+
+/* Prevent overlay from blocking modals */
+.app-container > div[style*="pointer-events: none"] {
+  pointer-events: none !important;
+}
+
+/* Ensure map doesn't block modals */
+.map-container {
+  pointer-events: auto;
+  z-index: 1;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* In fullscreen, map should not block modal-root */
+:fullscreen .map-container,
+:-webkit-full-screen .map-container,
+:-moz-full-screen .map-container {
+  z-index: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* Modal overlay backgrounds */
+div[class*="fixed inset-0"][class*="bg-black"],
+div[class*="fixed inset-0"][class*="bg-white"] {
+  pointer-events: auto !important;
+}
+
+/* ==========================================
+   Animation Support
+   ========================================== */
+
+/* Maintain animations in fullscreen */
+:fullscreen [class*="animate"],
+:-webkit-full-screen [class*="animate"],
+:-moz-full-screen [class*="animate"] {
+  animation-play-state: running !important;
+}
+
+/* Prevent transition delays from hiding content */
+:fullscreen [class*="transition"],
+:-webkit-full-screen [class*="transition"],
+:-moz-full-screen [class*="transition"] {
+  pointer-events: auto !important;
+}
+
+/* ==========================================
+   Scrollbar in Modals (Fullscreen)
+   ========================================== */
+
+:fullscreen .custom-scrollbar-light::-webkit-scrollbar,
+:-webkit-full-screen .custom-scrollbar-light::-webkit-scrollbar {
+  width: 4px;
+}
+
+:fullscreen .custom-scrollbar-light::-webkit-scrollbar-track,
+:-webkit-full-screen .custom-scrollbar-light::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:fullscreen .custom-scrollbar-light::-webkit-scrollbar-thumb,
+:-webkit-full-screen .custom-scrollbar-light::-webkit-scrollbar-thumb {
+  background: #e2e8f0;
+  border-radius: 10px;
+}
+
+/* ==========================================
+   Debug Helpers (Remove in Production)
+   ========================================== */
+
+/* Uncomment to debug modal visibility
+#modal-root {
+  border: 2px solid red !important;
+}
+
+#modal-root > * {
+  border: 2px solid green !important;
+}
+*/

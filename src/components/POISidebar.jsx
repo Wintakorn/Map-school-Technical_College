@@ -16,10 +16,12 @@ const POISidebar = ({
   onViewDetails,
   onRefresh,
   isLoading,
-  isLoadingDetail
+  isLoadingDetail,
+  isOpen: isOpenProp,
+  onClose: onCloseProp
 }) => {
   const [searchTerm, setSearchTerm] = useState('')
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(isOpenProp ?? false)
   const [activeTab, setActiveTab] = useState('overview')
   const [openRoom, setOpenRoom] = useState(null)
   const [openMember, setOpenMember] = useState(null)
@@ -35,7 +37,6 @@ const POISidebar = ({
 
   }
 
-  console.log('selectedPOI in POISidebar:', selectedPOI)
   // เพิ่มใน POISidebar component
   const getDepartmentsForTab = () => {
     if (!selectedPOI) return []
@@ -48,6 +49,7 @@ const POISidebar = ({
     // ถ้าไม่มี ให้ใช้ departments ธรรมดา
     return selectedPOI.departments || []
   }
+  // console.log('selectedPOI', selectedPOI)
 
   // ฟังก์ชันสำหรับดึงสมาชิกจากแผนก
   const getFirstMemberFromDepartment = (dept) => {
@@ -58,12 +60,13 @@ const POISidebar = ({
   }
 
   useEffect(() => {
-    // getAll_building().then(setBuildings).catch(err => console.error(err))
-    // fetchDepartment().then().catch(err => console.error(err))
-    if (selectedPOI && !isOpen) {
-      setIsOpen(true)
+    // Sync with parent isOpen prop
+    if (isOpenProp !== undefined) {
+      setIsOpen(isOpenProp)
     }
+  }, [isOpenProp])
 
+  useEffect(() => {
     // Reset image index when selectedPOI changes
     if (selectedPOI) {
       setCurrentImageIndex(0)
@@ -142,6 +145,9 @@ const POISidebar = ({
 
   const handleCloseSidebar = () => {
     setIsOpen(false)
+    if (onCloseProp) {
+      onCloseProp()
+    }
   }
 
   const handleShare = async () => {
@@ -205,7 +211,7 @@ const POISidebar = ({
     <>
       {/* Floating Action Buttons */}
       {!isOpen && (
-        <div className="fixed top-3 left-5 z-[2000] flex gap-3">
+        <div className="fixed top-3 left-5 z-[2000] flex gap-3" style={{ pointerEvents: 'auto' }}>
           <a href="http://localhost:5173">
             <button
               className="w-12 h-12 rounded-xl bg-white shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-105"
@@ -238,11 +244,13 @@ const POISidebar = ({
           <div
             className="fixed inset-0 bg-black/70 z-[3000] transition-all duration-300"
             onClick={() => setShowQRModal(false)}
+            style={{ pointerEvents: 'auto' }}
           />
-          <div className="fixed inset-0 z-[3001] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[3001] flex items-center justify-center p-4" style={{ pointerEvents: 'auto' }}>
             <div
               className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl animate-fade-in"
               onClick={(e) => e.stopPropagation()}
+              style={{ pointerEvents: 'auto' }}
             >
               <div className="flex items-center justify-between p-8 border-b border-gray-200">
                 <div>
@@ -297,11 +305,12 @@ const POISidebar = ({
         <div
           className="fixed inset-0 bg-black/30 z-[1499] transition-all duration-300"
           onClick={handleCloseSidebar}
+          style={{ pointerEvents: 'auto' }}
         />
       )}
 
       {/* Main Sidebar */}
-      <div className={`fixed top-0 left-0 h-screen bg-white z-[1500] shadow-2xl flex flex-col transition-all duration-300 ease-out w-full max-w-md ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <div className={`fixed top-0 left-0 h-screen bg-white z-[1500] shadow-2xl flex flex-col transition-all duration-300 ease-out w-full max-w-md ${isOpen ? 'translate-x-0' : '-translate-x-full'}`} style={{ pointerEvents: 'auto', willChange: 'transform' }}>
 
         {/* Header - Google Maps Style */}
         <div className="bg-white border-b border-gray-200">
@@ -348,10 +357,10 @@ const POISidebar = ({
 
         {/* Content Area */}
         {selectedPOI ? (
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto" style={{ pointerEvents: 'auto' }}>
             {/* Loading overlay สำหรับข้อมูลละเอียด */}
             {isLoadingDetail && (
-              <div className="absolute inset-0 bg-white/80 flex items-center justify-center z-10">
+              <div className="absolute inset-0 bg-white/80 flex items-center justify-center z-10" style={{ pointerEvents: 'none' }}>
                 <div className="text-center">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
                   <p className="text-sm text-gray-600 mt-2">กำลังโหลดข้อมูล...</p>
@@ -568,7 +577,7 @@ const POISidebar = ({
                         <h2 className="px-4 text-base font-semibold text-gray-900 mb-3">ข้อมูลติดต่อ</h2>
                         <div className="bg-white divide-y divide-gray-100">
                           {selectedPOI.website && (
-                            <a
+                            <p
                               href={selectedPOI.website.startsWith('http') ? selectedPOI.website : `https://${selectedPOI.website}`}
                               target="_blank"
                               rel="noopener noreferrer"
@@ -581,7 +590,7 @@ const POISidebar = ({
                                 <p className="text-xs text-gray-500 mb-0.5">เว็บไซต์</p>
                                 <p className="text-sm text-blue-600 truncate">{selectedPOI.website}</p>
                               </div>
-                            </a>
+                            </p>
                           )}
 
                           {selectedPOI.phone && (
@@ -653,32 +662,95 @@ const POISidebar = ({
               )}
 
               {activeTab === 'Work' && (
-                <div className="space-y-3">
-                  <div className="p-3 bg-gray-50 rounded-lg">
-                    <h3 className="text-xs font-semibold text-gray-900 mb-1.5">📝 รายละเอียด</h3>
-                    <p className="text-sm text-gray-700 leading-relaxed">
-                      {selectedPOI.description || 'ไม่มีข้อมูลรายละเอียด'}
-                    </p>
-                  </div>
+                <div className="space-y-4 py-4">
+                  {selectedPOI.works && selectedPOI.works.length > 0 ? (
+                    selectedPOI.works.map((work) => (
+                      <div
+                        key={work.id}
+                        className="p-4 bg-white rounded-xl border border-gray-200 hover:shadow-md transition-all"
+                      >
+                        {/* ชื่องาน */}
+                        <div className="mb-3">
+                          <h3 className="text-sm font-bold text-gray-900 mb-1">
+                            {work.title}
+                          </h3>
+                          {work.website && (
+                            <a
+                              href={work.website.startsWith('http') ? work.website : `https://${work.website}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-blue-600 hover:underline break-all"
+                            >
+                              {work.website}
+                            </a>
+                          )}
+                        </div>
 
-                  <div className="p-3 bg-gray-50 rounded-lg">
-                    <h3 className="text-xs font-semibold text-gray-900 mb-1.5">🗺️ พิกัด</h3>
-                    <code className="text-xs text-gray-700 font-mono">
-                      {selectedPOI.latitude?.toFixed(6)}, {selectedPOI.longitude?.toFixed(6)}
-                    </code>
-                  </div>
+                        {/* จำนวนสมาชิก */}
+                        {work.members && work.members.length > 0 && (
+                          <div className="mb-3">
+                            <div className="text-xs text-gray-500 mb-2 flex items-center gap-1">
+                              <Users className="w-4 h-4" />
+                              <span>บุคลากร ({work.members.length} คน)</span>
+                            </div>
+                            <div className="space-y-2">
+                              {work.members.map((member) => (
+                                <div
+                                  key={member.id}
+                                  className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                                  onClick={() => setOpenMember(member)}
+                                  style={{ pointerEvents: 'auto' }}
+                                >
+                                  {/* รูปภาพสมาชิก */}
+                                  {member.image?.url ? (
+                                    <img
+                                      src={member.image.url}
+                                      alt={`${member.firstName} ${member.lastName}`}
+                                      className="w-10 h-10 rounded-full object-cover flex-shrink-0"
+                                    />
+                                  ) : (
+                                    <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
+                                      {member.firstName?.charAt(0)}{member.lastName?.charAt(0)}
+                                    </div>
+                                  )}
 
-                  {selectedPOI.department && (
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <h3 className="text-xs font-semibold text-gray-900 mb-1.5">🏢 หน่วยงาน</h3>
-                      <p className="text-sm text-gray-700">{selectedPOI.department.title}</p>
-                    </div>
-                  )}
-
-                  {selectedPOI.floor && (
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <h3 className="text-xs font-semibold text-gray-900 mb-1.5">📶 ชั้น</h3>
-                      <p className="text-sm text-gray-700">ชั้น {selectedPOI.floor}</p>
+                                  {/* ข้อมูลสมาชิก */}
+                                  <div className="flex-1 min-w-0">
+                                    <p className="text-xs font-semibold text-gray-900">
+                                      {member.prefix} {member.firstName} {member.lastName}
+                                    </p>
+                                    <div className="flex items-center gap-1.5 mt-0.5">
+                                      {member.positions?.includes('DEPARTMENT_HEAD') && (
+                                        <span className="px-2 py-0.5 bg-gradient-to-r from-red-500 to-red-600 text-white text-xs rounded-full">
+                                          หัวหน้า
+                                        </span>
+                                      )}
+                                      {member.positions?.includes('SECTION_HEAD') && (
+                                        <span className="px-2 py-0.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs rounded-full">
+                                          หัวส่วน
+                                        </span>
+                                      )}
+                                      {member.positions?.includes('OFFICER') && (
+                                        <span className="px-2 py-0.5 bg-gray-500 text-white text-xs rounded-full">
+                                          เจ้าหน้าที่
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-center py-12 text-gray-500">
+                      <div className="text-5xl mb-3">💼</div>
+                      <p className="text-sm">ไม่มีข้อมูลงาน</p>
+                      <p className="text-xs text-gray-400 mt-1">
+                        {isLoadingDetail ? 'กำลังโหลดข้อมูล...' : 'ไม่พบข้อมูลงานสำหรับสถานที่นี้'}
+                      </p>
                     </div>
                   )}
                 </div>
@@ -703,7 +775,11 @@ const POISidebar = ({
                               src={coverImage}
                               alt={room.roomName || "ห้อง"}
                               className="mx-auto cursor-pointer rounded-lg hover:scale-105 transition duration-300 w-full h-40 object-cover"
-                              onClick={() => setOpenRoom(room)}
+                              onClick={() => {
+                                console.log('🖼️ Room image clicked:', room);
+                                setOpenRoom(room);
+                              }}
+                              style={{ pointerEvents: 'auto' }}
                             />
                             {((room.images && room.images.length) || room.image?.length) > 1 && (
                               <span className="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
@@ -714,7 +790,11 @@ const POISidebar = ({
 
                           <p
                             className="text-sm text-black font-bold cursor-pointer hover:underline"
-                            onClick={() => setOpenRoom(room)}
+                            onClick={() => {
+                              console.log('📝 Room name clicked:', room);
+                              setOpenRoom(room);
+                            }}
+                            style={{ pointerEvents: 'auto' }}
                           >
                             {room.roomName || "ไม่มีข้อมูลห้อง"}
                           </p>
@@ -742,16 +822,19 @@ const POISidebar = ({
                           className="p-4 bg-white rounded-xl border border-gray-200 hover:shadow-md transition-all cursor-pointer hover:-translate-y-1"
                           onClick={() => {
                             if (firstMember) {
-                              setOpenMember(firstMember) // เปลี่ยนเป็น setOpenMember
+                              console.log('👤 Department card clicked, opening member:', firstMember);
+                              setOpenMember(firstMember)
                             }
                           }}
                           role="button"
                           tabIndex={0}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' && firstMember) {
-                              setOpenMember(firstMember) // เปลี่ยนเป็น setOpenMember
+                              console.log('⌨️ Department card Enter pressed, opening member:', firstMember);
+                              setOpenMember(firstMember)
                             }
                           }}
+                          style={{ pointerEvents: 'auto' }}
                         >
                           <div className="flex gap-4">
                             {/* รูปภาพแผนก */}
@@ -768,15 +851,14 @@ const POISidebar = ({
                               <h4 className="font-bold text-gray-900 mb-1">{dept.title}</h4>
 
                               {dept.website && (
-                                <a
-                                  href={dept.website}
-                                  target="_blank"
+                                <p
+
                                   rel="noopener noreferrer"
-                                  className="text-sm border-b border-gray-300 py-2 jtext-blue-600 hover:text-blue-800 hover:underline block mb-2 truncate"
-                                  onClick={(e) => e.stopPropagation()}
+                                  className="text-sm border-b border-gray-300 py-2 jtext-blue-600 block mb-2 truncate"
+
                                 >
                                   {dept.website}
-                                </a>
+                                </p>
                               )}
 
                               {/* จำนวนสมาชิก */}
@@ -813,8 +895,9 @@ const POISidebar = ({
                                         className="flex items-center gap-2 px-2 py-1 bg-gray-50 rounded-lg text-xs hover:bg-gray-100 transition-colors cursor-pointer"
                                         onClick={(e) => {
                                           e.stopPropagation()
-                                          setOpenMember(member) // เปลี่ยนเป็น setOpenMember
+                                          setOpenMember(member)
                                         }}
+                                        style={{ pointerEvents: 'auto' }}
                                       >
                                         {member.image?.url ? (
                                           <img
@@ -859,23 +942,35 @@ const POISidebar = ({
                 </div>
               )}
 
-              {/* Modals for rooms and members */}
+              {/* Display Room Images Directly */}
               {openRoom && (
-                <ImageModal
-                  room={openRoom}
-                  onClose={() => setOpenRoom(null)}
-                  rooms={selectedPOI?.rooms || []}
-                  onNext={setOpenRoom}
-                />
+                <>
+                  {console.log('🎬 Rendering ImageModal...')}
+                  <ImageModal
+                    room={openRoom}
+                    onClose={() => {
+                      console.log('📭 Closing ImageModal');
+                      setOpenRoom(null);
+                    }}
+                    rooms={selectedPOI?.rooms || []}
+                    onNext={setOpenRoom}
+                  />
+                </>
               )}
 
               {openMember && (
-                <PersonModal
-                  member={openMember} // เปลี่ยนเป็น member (ไม่ใช่ members)
-                  onClose={() => setOpenMember(null)}
-                  departments={selectedPOI?.departments || []}
-                  onNext={setOpenMember}
-                />
+                <>
+                  {console.log('🎭 Rendering PersonModal...')}
+                  <PersonModal
+                    member={openMember}
+                    onClose={() => {
+                      console.log('👋 Closing PersonModal');
+                      setOpenMember(null);
+                    }}
+                    departments={selectedPOI?.departments || []}
+                    onNext={setOpenMember}
+                  />
+                </>
               )}
             </div>
           </div>

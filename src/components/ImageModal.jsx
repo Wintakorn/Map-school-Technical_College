@@ -1,7 +1,16 @@
 import { createPortal } from "react-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 
 export default function ImageModal({ room, onClose }) {
+    const renderCountRef = useRef(0);
+    
+    useEffect(() => {
+        renderCountRef.current += 1;
+        if (renderCountRef.current === 1) {
+            console.log('🖼️ ImageModal mounted for room:', room?.roomName);
+        }
+    });
+
     if (!room) return null;
 
     const images = room.images || room.image || [];
@@ -11,26 +20,68 @@ export default function ImageModal({ room, onClose }) {
     const hasNext = currentIndex < images.length - 1;
     const hasPrev = currentIndex > 0;
 
-    const goNext = () => { if (hasNext) { setIsLoaded(false); setCurrentIndex(i => i + 1); } };
-    const goPrev = () => { if (hasPrev) { setIsLoaded(false); setCurrentIndex(i => i - 1); } };
+    const goNext = useCallback(() => { 
+        if (hasNext) { 
+            setIsLoaded(false); 
+            setCurrentIndex(i => i + 1); 
+        } 
+    }, [hasNext]);
+    
+    const goPrev = useCallback(() => { 
+        if (hasPrev) { 
+            setIsLoaded(false); 
+            setCurrentIndex(i => i - 1); 
+        } 
+    }, [hasPrev]);
 
-    useEffect(() => { setCurrentIndex(0); setIsLoaded(false); }, [room]);
+    // Reset index เมื่อเปลี่ยน room (แต่ไม่ re-render ถ้าเป็น room เดิม)
+    useEffect(() => { 
+        setCurrentIndex(0); 
+        setIsLoaded(false); 
+    }, [room?.id]); // ใช้ room.id แทน room object
 
     useEffect(() => {
         const handleKey = (e) => {
-            if (e.key === "ArrowRight") goNext();
-            if (e.key === "ArrowLeft") goPrev();
-            if (e.key === "Escape") onClose();
+            if (e.key === "ArrowRight") {
+                e.preventDefault();
+                goNext();
+            }
+            if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                goPrev();
+            }
+            if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation();
+                onClose();
+            }
         };
         window.addEventListener("keydown", handleKey);
         return () => window.removeEventListener("keydown", handleKey);
-    }, [currentIndex, images]);
+    }, [goNext, goPrev, onClose]);
 
     const currentImage = images[currentIndex];
     const imageUrl = currentImage?.url || currentImage?.src || currentImage?.image || currentImage;
 
     return createPortal(
-        <div className="fixed inset-0 z-[99999] flex flex-col bg-white animate-in fade-in duration-500 overflow-hidden">
+        <div 
+            className="fixed inset-0 flex flex-col bg-white animate-in fade-in duration-500 overflow-hidden" 
+            style={{ 
+                pointerEvents: 'auto',
+                zIndex: 9999999,
+                position: 'fixed',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                isolation: 'isolate'
+            }}
+            data-modal="true"
+            onClick={(e) => {
+                // ป้องกัน propagation ไปยัง parent
+                e.stopPropagation();
+            }}
+        >
             
             {/* --- TOP: Image Section (ส่วนรูปภาพอยู่ด้านบน) --- */}
             <div className="relative flex-1 bg-[#f8fafc] overflow-hidden flex items-center justify-center p-4 md:p-8">
@@ -41,7 +92,17 @@ export default function ImageModal({ room, onClose }) {
                 </div>
 
                 {/* Close Button (Floating) */}
-                <button onClick={onClose} className="absolute top-4 right-4 z-50 p-3 bg-white/80 backdrop-blur-md shadow-lg rounded-full text-slate-400 hover:text-red-500 transition-all active:scale-90 border border-slate-100">
+                <button 
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onClose();
+                    }} 
+                    className="absolute top-4 right-4 z-50 p-3 bg-white/80 backdrop-blur-md shadow-lg rounded-full text-slate-400 hover:text-red-500 transition-all active:scale-90 border border-slate-100"
+                    style={{ 
+                        pointerEvents: 'auto',
+                        zIndex: 9999999 + 10
+                    }}
+                >
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
 
@@ -59,19 +120,28 @@ export default function ImageModal({ room, onClose }) {
                         onLoad={() => setIsLoaded(true)}
                         className={`max-w-full max-h-full object-contain transition-all duration-700 ease-out drop-shadow-2xl
                             ${isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
+                        style={{ pointerEvents: 'auto' }}
                     />
 
                     {/* Navigation Buttons */}
                     <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-2 pointer-events-none">
                         <button 
-                            onClick={(e) => { e.stopPropagation(); goPrev(); }}
+                            onClick={(e) => { 
+                                e.stopPropagation(); 
+                                goPrev(); 
+                            }}
                             className={`w-12 h-12 rounded-full bg-white/90 shadow-xl flex items-center justify-center text-slate-400 hover:text-blue-600 pointer-events-auto transition-all active:scale-75 border border-slate-100 ${!hasPrev && 'opacity-0 pointer-events-none'}`}
+                            style={{ pointerEvents: hasPrev ? 'auto' : 'none' }}
                         >
                             <span>❮</span>
                         </button>
                         <button 
-                            onClick={(e) => { e.stopPropagation(); goNext(); }}
+                            onClick={(e) => { 
+                                e.stopPropagation(); 
+                                goNext(); 
+                            }}
                             className={`w-12 h-12 rounded-full bg-white/90 shadow-xl flex items-center justify-center text-slate-400 hover:text-blue-600 pointer-events-auto transition-all active:scale-75 border border-slate-100 ${!hasNext && 'opacity-0 pointer-events-none'}`}
+                            style={{ pointerEvents: hasNext ? 'auto' : 'none' }}
                         >
                             <span>❯</span>
                         </button>
@@ -81,7 +151,11 @@ export default function ImageModal({ room, onClose }) {
                 {/* Indicator Dots */}
                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
                     {images.map((_, idx) => (
-                        <div key={idx} className={`h-1.5 transition-all duration-300 rounded-full ${idx === currentIndex ? 'w-6 bg-blue-600' : 'w-1.5 bg-slate-300'}`}></div>
+                        <div 
+                            key={idx} 
+                            className={`h-1.5 transition-all duration-300 rounded-full ${idx === currentIndex ? 'w-6 bg-blue-600' : 'w-1.5 bg-slate-300'}`}
+                            style={{ pointerEvents: 'auto' }}
+                        ></div>
                     ))}
                 </div>
             </div>
@@ -150,6 +224,6 @@ export default function ImageModal({ room, onClose }) {
                 .custom-scrollbar-light::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
             `}} />
         </div>,
-        document.getElementById("modal-root") || document.body
+        document.getElementById("modal-root")
     );
 }
