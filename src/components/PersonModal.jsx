@@ -36,7 +36,7 @@ export default function PersonModal({
 
   if (!member || !departments.length) return null;
 
-  console.log('PersonModal opened for member:', member);
+  // console.log('PersonModal opened for member:', member);
 
   // --- Logic เดิม (คงไว้เพื่อการทำงานที่ถูกต้อง) ---
   const findCurrentDepartment = () => {

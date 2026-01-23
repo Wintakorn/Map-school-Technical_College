@@ -7,7 +7,7 @@ export default function ImageModal({ room, onClose }) {
     useEffect(() => {
         renderCountRef.current += 1;
         if (renderCountRef.current === 1) {
-            console.log('🖼️ ImageModal mounted for room:', room?.roomName);
+            // console.log('🖼️ ImageModal mounted for room:', room?.roomName);
         }
     });
 

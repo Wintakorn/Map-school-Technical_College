@@ -231,7 +231,7 @@ function App() {
     const fetchPOIsFromAPI = async () => {
       try {
         setIsLoading(true)
-        console.log('🔄 กำลังโหลดข้อมูลจาก API...')
+        // console.log('🔄 กำลังโหลดข้อมูลจาก API...')
 
         const data = await getAll_building()
 
@@ -298,13 +298,13 @@ function App() {
           const cachedPOIs = await localforage.getItem('school-pois')
           if (cachedPOIs && Array.isArray(cachedPOIs)) {
             setPois(cachedPOIs)
-            console.log('✅ ใช้ข้อมูลจาก cache จำนวน:', cachedPOIs.length)
+            // console.log('✅ ใช้ข้อมูลจาก cache จำนวน:', cachedPOIs.length)
           } else {
             setPois(poiData)
-            console.log('✅ ใช้ข้อมูลตัวอย่าง จำนวน:', poiData.length)
+            // console.log('✅ ใช้ข้อมูลตัวอย่าง จำนวน:', poiData.length)
           }
         } catch (cacheError) {
-          console.error('❌ Error loading from cache:', cacheError)
+          // console.error('❌ Error loading from cache:', cacheError)
           setPois(poiData)
         }
       } finally {
@@ -321,7 +321,7 @@ function App() {
 
     try {
       setIsLoadingDetail(true)
-      console.log(`🔄 กำลังโหลดข้อมูล building ID: ${buildingId}`)
+      // console.log(`🔄 กำลังโหลดข้อมูล building ID: ${buildingId}`)
 
       const buildingDetail = await getBuildingById(buildingId)
 
@@ -366,7 +366,7 @@ function App() {
         // console.log('✅ โหลดข้อมูล building สำเร็จ:', normalizedDetail)
       }
     } catch (error) {
-      console.error(`❌ Error loading building detail for ID ${buildingId}:`, error)
+      // console.error(`❌ Error loading building detail for ID ${buildingId}:`, error)
     } finally {
       setIsLoadingDetail(false)
     }
@@ -374,7 +374,7 @@ function App() {
 
   // เมื่อเลือก POI
   const handleSelectPOI = useCallback(async (poi) => {
-    console.log('🔄 Selecting POI:', poi)
+    // console.log('🔄 Selecting POI:', poi)
 
     setSelectedPOI(poi)
     setIsNavigating(false)
@@ -465,10 +465,10 @@ function App() {
 
         setPois(normalized)
         await localforage.setItem('school-pois', normalized)
-        console.log('✅ รีเฟรชข้อมูลสำเร็จ:', normalized.length)
+        // console.log('✅ รีเฟรชข้อมูลสำเร็จ:', normalized.length)
       }
     } catch (error) {
-      console.error('❌ Error refreshing POIs:', error)
+      // console.error('❌ Error refreshing POIs:', error)
     } finally {
       setIsLoading(false)
     }
