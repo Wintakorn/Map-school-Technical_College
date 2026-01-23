@@ -500,7 +500,7 @@ const POISidebar = ({
                       <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
                         <span className="text-blue-600 text-xl">📱</span>
                       </div>
-                      <span className="text-xs font-medium text-gray-700">ส่งไปที่มือถือ</span>
+                      <span className="text-xs font-medium text-gray-700">ดาวน์โหลดแอพ</span>
                     </button>
 
                     <button
@@ -533,7 +533,7 @@ const POISidebar = ({
                     <div className="bg-white divide-y divide-gray-100">
                       <div className="px-4 py-3">
                         <p className="text-xs font-medium text-gray-500 mb-1">รายละเอียด</p>
-                        <p className="text-sm text-gray-900">{selectedPOI.description || 'ไม่มีข้อมูล'}</p>
+                        {/* <p className="text-sm text-gray-900">{selectedPOI.description || 'ไม่มีข้อมูล'}</p> */}
                       </div>
 
                       <div className="px-4 py-3">

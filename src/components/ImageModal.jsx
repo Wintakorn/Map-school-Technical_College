@@ -188,7 +188,7 @@ export default function ImageModal({ room, onClose }) {
                             <div className="space-y-3">
                                 <h3 className="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Description</h3>
                                 <p className="text-slate-600 leading-relaxed text-sm md:text-base">
-                                    {currentImage?.description || "สัมผัสประสบการณ์การพักผ่อนที่เหนือระดับด้วยห้องพักที่ออกแบบมาอย่างพิถีพิถัน พร้อมสิ่งอำนวยความสะดวกที่ตอบโจทย์ทุกความต้องการของคุณ..."}
+                                    {room.description || "No description available for this room."}
                                 </p>
                             </div>
 
