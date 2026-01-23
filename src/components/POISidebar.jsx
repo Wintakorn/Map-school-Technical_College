@@ -176,16 +176,6 @@ const POISidebar = ({
     }
   }
 
-  // ฟังก์ชันคัดลอกลิงก์
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(qrCodeData.websiteUrl)
-      .then(() => {
-        alert('คัดลอกลิงก์แล้ว! 📋')
-      })
-      .catch(err => {
-        console.error('Failed to copy: ', err)
-      })
-  }
 
   // ฟังก์ชันเปิดเว็บไซต์
   const handleOpenWebsite = () => {
@@ -675,14 +665,11 @@ const POISidebar = ({
                             {work.title}
                           </h3>
                           {work.website && (
-                            <a
-                              href={work.website.startsWith('http') ? work.website : `https://${work.website}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs text-blue-600 hover:underline break-all"
+                            <p
+                              className="text-xs text-blue-600 break-all"
                             >
                               {work.website}
-                            </a>
+                            </p>
                           )}
                         </div>
 
@@ -854,7 +841,7 @@ const POISidebar = ({
                                 <p
 
                                   rel="noopener noreferrer"
-                                  className="text-sm border-b border-gray-300 py-2 jtext-blue-600 block mb-2 truncate"
+                                  className="text-sm border-b border-gray-300 py-2 text-blue-600  block mb-2 truncate"
 
                                 >
                                   {dept.website}
