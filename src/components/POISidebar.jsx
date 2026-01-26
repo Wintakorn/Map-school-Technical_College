@@ -33,8 +33,7 @@ const POISidebar = ({
 
   // QR Code Configuration
   const qrCodeData = {
-    websiteUrl: window.location.origin,
-
+    websiteUrl: "https://map.utc.ac.th/map",
   }
 
   // เพิ่มใน POISidebar component
