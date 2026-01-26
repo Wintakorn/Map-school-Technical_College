@@ -104,6 +104,51 @@ function App() {
     }
   }, [enterFullscreen])
 
+  // ✨ Idle timeout - redirect to localhost:5173 after 60 seconds of inactivity
+  const IDLE_TIMEOUT = 60 * 1000 // 60 seconds
+  const idleTimeoutRef = useRef(null)
+  const lastActivityRef = useRef(Date.now())
+
+  const resetIdleTimer = useCallback(() => {
+    lastActivityRef.current = Date.now()
+    
+    // Clear existing timeout
+    if (idleTimeoutRef.current) {
+      clearTimeout(idleTimeoutRef.current)
+    }
+
+    // Set new timeout
+    idleTimeoutRef.current = setTimeout(() => {
+      console.log('⏱️ No activity detected for 60 seconds - redirecting to home page')
+      window.location.href = 'http://localhost:5173'
+    }, IDLE_TIMEOUT)
+  }, [])
+
+  // Monitor user activity for idle timeout
+  useEffect(() => {
+    const events = ['click', 'keydown', 'mousemove', 'touchstart', 'scroll']
+    
+    const handleActivity = () => {
+      resetIdleTimer()
+    }
+
+    events.forEach(event => {
+      document.addEventListener(event, handleActivity, true)
+    })
+
+    // Initialize timer on mount
+    resetIdleTimer()
+
+    return () => {
+      events.forEach(event => {
+        document.removeEventListener(event, handleActivity, true)
+      })
+      if (idleTimeoutRef.current) {
+        clearTimeout(idleTimeoutRef.current)
+      }
+    }
+  }, [resetIdleTimer])
+
   // ตรวจสอบ Fullscreen Mode
   useEffect(() => {
     const handleFullscreenChange = () => {
