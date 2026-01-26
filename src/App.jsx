@@ -242,6 +242,11 @@ function App() {
               const lat = poi.latitude ?? poi.lat
               const lng = poi.longitude ?? poi.lng
 
+              // Skip POIs with invalid coordinates
+              if (lat === undefined || lng === undefined || isNaN(lat) || isNaN(lng)) {
+                return null
+              }
+
               let images = []
               if (poi.images && Array.isArray(poi.images)) {
                 images = poi.images.map(img => ({
@@ -260,6 +265,8 @@ function App() {
                 longitude: lng,
                 lat: lat,
                 lng: lng,
+                // Add coordinates array for compatibility with Map3DView
+                coordinates: [lat, lng],
                 floorCount: poi.floorCount || null,
                 isActive: poi.isActive !== undefined ? poi.isActive : null,
                 category: poi.category || poi.type || 'building',
@@ -283,6 +290,7 @@ function App() {
                 hasDetails: !!(poi.id || poi._id)
               }
             })
+            .filter(poi => poi !== null)  // Remove null entries
 
           setPois(normalized)
           await localforage.setItem('school-pois', normalized)
@@ -453,15 +461,31 @@ function App() {
       const data = await getAll_building()
 
       if (data && Array.isArray(data)) {
-        const normalized = data.map(poi => ({
-          ...poi,
-          id: poi.id || poi._id,
-          name: poi.name || poi.building_name,
-          lat: poi.latitude || poi.lat,
-          lng: poi.longitude || poi.lng,
-          _id: poi.id || poi._id,
-          hasDetails: true
-        }))
+        const normalized = data
+          .filter(poi => poi && (poi.latitude !== undefined || poi.lat !== undefined))
+          .map(poi => {
+            const lat = poi.latitude ?? poi.lat
+            const lng = poi.longitude ?? poi.lng
+            
+            // Skip POIs with invalid coordinates
+            if (lat === undefined || lng === undefined || isNaN(lat) || isNaN(lng)) {
+              return null
+            }
+            
+            return {
+              id: poi.id || poi._id,
+              name: poi.name || poi.building_name,
+              description: poi.description || '',
+              latitude: lat,
+              longitude: lng,
+              lat: lat,
+              lng: lng,
+              coordinates: [lat, lng],
+              _id: poi.id || poi._id,
+              hasDetails: true
+            }
+          })
+          .filter(poi => poi !== null)
 
         setPois(normalized)
         await localforage.setItem('school-pois', normalized)

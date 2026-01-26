@@ -147,8 +147,16 @@ const POIMarkers3D = ({ pois, selectedPOI, userPosition, onSelect }) => {
   return pois.map(poi => {
     const isSelected = selectedPOI?.id === poi.id
     const scale = 50
-    const x = (poi.coordinates[1] - userPosition.lng) * scale
-    const z = -(poi.coordinates[0] - userPosition.lat) * scale
+    
+    // Get POI coordinates from either latitude/longitude or coordinates array
+    const poiLat = poi.latitude ?? poi.lat ?? poi.coordinates?.[0]
+    const poiLng = poi.longitude ?? poi.lng ?? poi.coordinates?.[1]
+    
+    // Skip if no valid coordinates
+    if (!poiLat || !poiLng) return null
+    
+    const x = (poiLng - userPosition.lng) * scale
+    const z = -(poiLat - userPosition.lat) * scale
     const y = poi.height || 5
     
     return (
@@ -263,7 +271,17 @@ const Map3DView = ({
       
       try {
         const start = [userPosition.lat, userPosition.lng]
-        const end = selectedPOI.coordinates
+        
+        // Get destination coordinates from either latitude/longitude or coordinates array
+        const destLat = selectedPOI.latitude ?? selectedPOI.lat ?? selectedPOI.coordinates?.[0]
+        const destLng = selectedPOI.longitude ?? selectedPOI.lng ?? selectedPOI.coordinates?.[1]
+        
+        if (!destLat || !destLng) {
+          setError('Invalid destination coordinates')
+          return
+        }
+        
+        const end = [destLat, destLng]
         let result
         
         try {
@@ -283,11 +301,18 @@ const Map3DView = ({
         
         // ใช้ fallback route
         const start = [userPosition.lat, userPosition.lng]
-        const end = selectedPOI.coordinates
-        const fallbackRoute = getMockRoute(start, end)
-        setRouteData(fallbackRoute)
-        if (onRouteCalculated) {
-          onRouteCalculated(fallbackRoute)
+        
+        // Get destination coordinates from either latitude/longitude or coordinates array
+        const destLat = selectedPOI.latitude ?? selectedPOI.lat ?? selectedPOI.coordinates?.[0]
+        const destLng = selectedPOI.longitude ?? selectedPOI.lng ?? selectedPOI.coordinates?.[1]
+        
+        if (destLat && destLng) {
+          const end = [destLat, destLng]
+          const fallbackRoute = getMockRoute(start, end)
+          setRouteData(fallbackRoute)
+          if (onRouteCalculated) {
+            onRouteCalculated(fallbackRoute)
+          }
         }
       } finally {
         setIsCalculating(false)

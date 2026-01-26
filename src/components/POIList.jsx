@@ -20,15 +20,25 @@ const POIList = ({ pois, onSelect, selectedPOI, userPosition, onClearRoute, isLo
       return R * c
     }
 
-    return pois.map(poi => ({
-      ...poi,
-      distance: calculateDistance(
-        userPosition[0],
-        userPosition[1],
-        poi.coordinates[0],
-        poi.coordinates[1]
-      )
-    }))
+    return pois.map(poi => {
+      const poiLat = poi.latitude ?? poi.lat
+      const poiLng = poi.longitude ?? poi.lng
+      
+      // Skip POIs without valid coordinates
+      if (poiLat === undefined || poiLng === undefined || isNaN(poiLat) || isNaN(poiLng)) {
+        return { ...poi, distance: null }
+      }
+      
+      return {
+        ...poi,
+        distance: calculateDistance(
+          userPosition[0],
+          userPosition[1],
+          poiLat,
+          poiLng
+        )
+      }
+    })
   }, [pois, userPosition])
 
   // กรองและค้นหา POI

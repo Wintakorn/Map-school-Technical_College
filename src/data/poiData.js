@@ -58,15 +58,15 @@ export const poiData = [
     ]
   },
   // ตัวอย่าง POI เพิ่มเติม (ใช้ key ตาม schema)
-  { id: "2", name: 'แผนกอิเล็กทรอนิกส์', address: '', description: 'ศูนย์ฝึกอบรมและพัฒนาทักษะ', latitude: 15.240927498915275, longitude: 104.8439194099641, floorCount: 2, isActive: true, category: 'ศูนย์ฝึกอบรม' },
-  { id: "3", name: 'โรงอาหาร', address: '', description: 'ที่กินข้าวและร้านค้า', latitude: 15.241443951485197, longitude: 104.84453402342423, floorCount: 1, isActive: true, category: 'อาคารบริหาร' },
-  { id: "4", name: 'อาคาโดมน้อย', address: '', description: 'ศูนย์ข้อมูลและสารสนเทศ', latitude: 15.241418922660175, longitude: 104.84510151638857, floorCount: 4, isActive: true, category: 'ศูนย์ข้อมูล' },
-  { id: "5", name: 'ศูนย์วิทยบริการและห้องสมุดวิทยาลัยเทคนิคอุบลราชธานี', address: '', description: 'ศูนย์การเรียนรู้วิทยาศาสตร์', latitude: 15.241522790447029, longitude: 104.84418845722368, floorCount: 3, isActive: true, category: 'ศูนย์เรียนรู้' },
-  { id: "6", name: 'ตึกอำนวยการ', address: '', description: 'ศูนย์อุตสาหกรรมศิลป์', latitude: 15.241893476302666, longitude: 104.84560006061453, floorCount: 5, isActive: true, category: 'ศูนย์อุตสาหกรรม' },
-  { id: "7", name: 'สนามฟุตบอล', address: '', description: 'สนามกีฬา', latitude: 15.241969836403332, longitude: 104.84646287270284, floorCount: 0, isActive: true, category: 'อาคารเรียน' },
-  { id: "8", name: 'แผนกท่างอากาศยานและช่างเครื่องกล', address: '', description: 'แผนกช่างเครื่องกลและหุ่นยนต์', latitude: 15.241917604189723, longitude: 104.84442293159991, floorCount: 2, isActive: true, category: 'อาคารเรียน' },
-  { id: "9", name: 'สถาบันการอาชีวศึกษาภาคตะวันออกเฉียงเหนือ', address: '', description: 'สำนักงานสถาบัน', latitude: 15.2292, longitude: 104.8527, floorCount: 1, isActive: true, category: 'สำนักงาน' },
-  { id: "10", name: 'บ้านพักอาจารย์', address: '', description: 'หอพักครูและบุคลากร', latitude: 15.2270, longitude: 104.8518, floorCount: 1, isActive: true, category: 'ที่พักอาศัย' }
+  { id: "2", name: 'แผนกอิเล็กทรอนิกส์', address: '', description: 'ศูนย์ฝึกอบรมและพัฒนาทักษะ', latitude: 15.240927498915275, longitude: 104.8439194099641, coordinates: [15.240927498915275, 104.8439194099641], floorCount: 2, isActive: true, category: 'ศูนย์ฝึกอบรม' },
+  { id: "3", name: 'โรงอาหาร', address: '', description: 'ที่กินข้าวและร้านค้า', latitude: 15.241443951485197, longitude: 104.84453402342423, coordinates: [15.241443951485197, 104.84453402342423], floorCount: 1, isActive: true, category: 'อาคารบริหาร' },
+  { id: "4", name: 'อาคาโดมน้อย', address: '', description: 'ศูนย์ข้อมูลและสารสนเทศ', latitude: 15.241418922660175, longitude: 104.84510151638857, coordinates: [15.241418922660175, 104.84510151638857], floorCount: 4, isActive: true, category: 'ศูนย์ข้อมูล' },
+  { id: "5", name: 'ศูนย์วิทยบริการและห้องสมุดวิทยาลัยเทคนิคอุบลราชธานี', address: '', description: 'ศูนย์การเรียนรู้วิทยาศาสตร์', latitude: 15.241522790447029, longitude: 104.84418845722368, coordinates: [15.241522790447029, 104.84418845722368], floorCount: 3, isActive: true, category: 'ศูนย์เรียนรู้' },
+  { id: "6", name: 'ตึกอำนวยการ', address: '', description: 'ศูนย์อุตสาหกรรมศิลป์', latitude: 15.241893476302666, longitude: 104.84560006061453, coordinates: [15.241893476302666, 104.84560006061453], floorCount: 5, isActive: true, category: 'ศูนย์อุตสาหกรรม' },
+  { id: "7", name: 'สนามฟุตบอล', address: '', description: 'สนามกีฬา', latitude: 15.241969836403332, longitude: 104.84646287270284, coordinates: [15.241969836403332, 104.84646287270284], floorCount: 0, isActive: true, category: 'อาคารเรียน' },
+  { id: "8", name: 'แผนกท่างอากาศยานและช่างเครื่องกล', address: '', description: 'แผนกช่างเครื่องกลและหุ่นยนต์', latitude: 15.241917604189723, longitude: 104.84442293159991, coordinates: [15.241917604189723, 104.84442293159991], floorCount: 2, isActive: true, category: 'อาคารเรียน' },
+  { id: "9", name: 'สถาบันการอาชีวศึกษาภาคตะวันออกเฉียงเหนือ', address: '', description: 'สำนักงานสถาบัน', latitude: 15.2292, longitude: 104.8527, coordinates: [15.2292, 104.8527], floorCount: 1, isActive: true, category: 'สำนักงาน' },
+  { id: "10", name: 'บ้านพักอาจารย์', address: '', description: 'หอพักครูและบุคลากร', latitude: 15.2270, longitude: 104.8518, coordinates: [15.2270, 104.8518], floorCount: 1, isActive: true, category: 'ที่พักอาศัย' }
 ]
 
 // ตำแหน่งกึ่งกลางวิทยาลัย (สำหรับ default center)

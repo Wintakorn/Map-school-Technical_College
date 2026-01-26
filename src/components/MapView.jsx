@@ -17,11 +17,11 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
   const R = 6371 // รัศมีโลกเป็นกิโลเมตร
   const dLat = (lat2 - lat1) * Math.PI / 180
   const dLon = (lon2 - lon1) * Math.PI / 180
-  const a = 
-    Math.sin(dLat/2) * Math.sin(dLat/2) +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
-    Math.sin(dLon/2) * Math.sin(dLon/2)
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2)
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
   return R * c
 }
 
@@ -41,12 +41,12 @@ class EnhancedRouteLayer {
     this.markers.forEach(marker => marker?.remove())
     this.dots.forEach(dot => dot?.remove())
     this.routeMarkers.forEach(marker => marker?.remove())
-    
+
     this.routeLines = []
     this.markers = []
     this.dots = []
     this.routeMarkers = []
-    
+
     if (this.layer) {
       this.layer.clearLayers()
     }
@@ -311,7 +311,7 @@ function RouteHandler({ userPosition, selectedPOI, isNavigating, onRouteCalculat
     // คำนวณระยะทางจริงตามเส้นทาง
     let totalDistance = 0
     for (let i = 1; i < coordinates.length; i++) {
-      const [lat1, lng1] = coordinates[i-1]
+      const [lat1, lng1] = coordinates[i - 1]
       const [lat2, lng2] = coordinates[i]
       totalDistance += calculateDistance(lat1, lng1, lat2, lng2)
     }
@@ -487,15 +487,15 @@ function RouteHandler({ userPosition, selectedPOI, isNavigating, onRouteCalculat
     if (abortControllerRef.current) {
       abortControllerRef.current.abort()
     }
-    
+
     abortControllerRef.current = new AbortController()
-    
+
     try {
       console.log('🔍 กำลังค้นหาเส้นทางด้วย OSRM...')
-      
+
       // ใช้วิธีที่เร็วกว่า: ใช้ direct endpoint
       const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${startLng},${startLat};${endLng},${endLat}?overview=full&geometries=geojson&alternatives=false&steps=false`
-      
+
       const response = await fetch(osrmUrl, {
         signal: abortControllerRef.current.signal,
         headers: {
@@ -508,7 +508,7 @@ function RouteHandler({ userPosition, selectedPOI, isNavigating, onRouteCalculat
       }
 
       const data = await response.json()
-      
+
       if (data.routes && data.routes.length > 0 && data.routes[0].geometry) {
         const route = data.routes[0]
         const coordinates = route.geometry.coordinates.map(coord => [coord[1], coord[0]])
@@ -524,9 +524,9 @@ function RouteHandler({ userPosition, selectedPOI, isNavigating, onRouteCalculat
         console.log('Request aborted')
         return null
       }
-      
+
       console.warn('⚠️ OSRM Error:', error.message)
-      
+
       // ลองใช้ Polyline Algorithm สำหรับการหา route ทั่วไป
       try {
         console.log('🔍 กำลังสร้างเส้นทางโดยใช้ Interpolation...')
@@ -589,7 +589,7 @@ function RouteHandler({ userPosition, selectedPOI, isNavigating, onRouteCalculat
       try {
         // พยายามดึงเส้นทางตามถนน
         const roadCoordinates = await fetchRoute(startLat, startLng, endLat, endLng)
-        
+
         if (roadCoordinates && roadCoordinates.length > 2) {
           // ใช้เส้นทางจาก API หรือ interpolation
           createRoadRoute(startLat, startLng, endLat, endLng, roadCoordinates)
@@ -673,33 +673,33 @@ function MapUpdater({ userPosition, selectedPOI, isNavigating }) {
 // Custom Zoom Control Component
 function CustomZoomControl() {
   const map = useMap()
-  
+
   const zoomIn = useCallback(() => {
     map.zoomIn()
   }, [map])
-  
+
   const zoomOut = useCallback(() => {
     map.zoomOut()
   }, [map])
-  
+
   return (
     <div className="custom-zoom-control">
-      <button 
-        className="zoom-btn zoom-in" 
+      <button
+        className="zoom-btn zoom-in"
         onClick={zoomIn}
         aria-label="Zoom in"
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+          <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
       </button>
-      <button 
-        className="zoom-btn zoom-out" 
+      <button
+        className="zoom-btn zoom-out"
         onClick={zoomOut}
         aria-label="Zoom out"
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+          <path d="M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
       </button>
     </div>
@@ -774,10 +774,10 @@ const MapView = ({
             z-index: ${isSelected ? '1000' : '500'};
             position: relative;
           ">
-            <span style="
-              font-size: ${isSelected ? '16px' : '14px'};
-              filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
-            ">📍</span>
+             <svg width="${isSelected ? '16' : '14'}" height="${isSelected ? '16' : '14'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
             <span style="
               line-height: 1;
               letter-spacing: 0.3px;
@@ -898,7 +898,7 @@ const MapView = ({
     if (mapRef.current) {
       const map = mapRef.current
       setMapReady(true)
-      
+
       // เพิ่ม event listener สำหรับ map load
       map.on('load', () => {
         console.log('Map loaded successfully')
@@ -1497,7 +1497,7 @@ const MapView = ({
           selectedPOI={selectedPOI}
           isNavigating={isNavigating}
         />
-        
+
         {/* Custom Zoom Control */}
         <CustomZoomControl />
       </MapContainer>
@@ -1567,7 +1567,7 @@ const MapView = ({
           </div>
         </div>
       )}
-      
+
       {/* Focus mode indicator */}
       {isNavigating && (
         <div className="focus-mode-indicator">

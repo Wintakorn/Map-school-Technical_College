@@ -1041,31 +1041,6 @@ const POISidebar = ({
                               </>
                             )}
                           </div>
-
-                          {/* Quick Actions */}
-                          <div className="flex gap-1.5 mt-2">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                onNavigateToPOI(poi)
-                              }}
-                              className="flex-1 px-2 py-1 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded text-xs font-medium transition-all"
-                            >
-                              🧭 เส้นทาง
-                            </button>
-                            <button
-                              onClick={(e) => e.stopPropagation()}
-                              className="px-2 py-1 bg-gray-50 hover:bg-gray-100 rounded text-xs transition-all"
-                            >
-                              🔖
-                            </button>
-                            <button
-                              onClick={(e) => e.stopPropagation()}
-                              className="px-2 py-1 bg-gray-50 hover:bg-gray-100 rounded text-xs transition-all"
-                            >
-                              🔗
-                            </button>
-                          </div>
                         </div>
                       </div>
                     </div>
